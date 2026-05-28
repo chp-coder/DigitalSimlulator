@@ -7,27 +7,8 @@
  * 
  * Wichtig: Wir rufen auch den Konstruktor der Basisklasse auf
  */
-NandGate::NandGate(std::string n) 
-    : Component(n), andGate(n + "-AND"), notGate(n + "-NOT") {
-    std::cout << "[" << name << "] NAND-Gatter aktiviert (Komposition: AND + NOT)" << std::endl;
-}
-
-/**
- * Setzt Eingang A - weitergeleitet an das interne AND-Gatter
- * Überschreibt die Methode der Basisklasse
- */
-void NandGate::setInputA(int val) {
-    inA = (val != 0);  // Speichere auch im Basisklassen-Attribut
-    andGate.setInputA(val);
-}
-
-/**
- * Setzt Eingang B - weitergeleitet an das interne AND-Gatter
- * Überschreibt die Methode der Basisklasse
- */
-void NandGate::setInputB(int val) {
-    inB = (val != 0);  // Speichere auch im Basisklassen-Attribut
-    andGate.setInputB(val);
+NandGate::NandGate(std::string n) : Component(n) {
+    m_inputs.resize(2); // NAND-Gatter hat 2 Eingänge
 }
 
 /**
@@ -39,23 +20,18 @@ void NandGate::setInputB(int val) {
  * 3. NOT-Gatter evaluieren
  */
 bool NandGate::evaluate() {
-    // Evaluiere das interne AND-Gatter
-    bool andResult = andGate.evaluate();
-    
-    // Weitergabe des Ergebnisses an das NOT-Gatter
-    notGate.setInputA(andResult ? 1 : 0);
-    
-    // Evaluiere das NOT-Gatter und speichere das Ergebnis
-    output = notGate.evaluate();
-    
-    return output;
+    if (m_inputs[0] != nullptr && m_inputs[1] != nullptr) {
+        m_output = !(m_inputs[0]->getOutput()  && m_inputs[1]->getOutput());
+    }
+    else{
+        m_output = false; // Standardwert, wenn Eingänge nicht verbunden sind
+    } 
+    return m_output; 
 }
 
 /**
  * printState(): Gibt den kompletten Zustand des NAND-Gatters aus
  */
 void NandGate::printState() const {
-    std::cout << "NandGate [" << name << ": A=" << (inA ? 1 : 0) 
-              << ", B=" << (inB ? 1 : 0) 
-              << "] => Output=" << (output ? 1 : 0) << std::endl;
+    std::cout << "NandGate" << std::endl;
 }

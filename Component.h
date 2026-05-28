@@ -2,7 +2,8 @@
 
 #include <string>
 #include <iostream>
-
+#include <vector>
+#include <memory>
 /**
  * Component (Basisklasse) - Abstraktion für alle Logikgatter
  * 
@@ -15,12 +16,10 @@
  * und müssen die reine virtuelle Methode update() implementieren.
  */
 class Component {
-protected:
     // Geschützte Attribute: Nur diese Klasse und ihre Abkömmlinge können darauf zugreifen
-    std::string name;
-    bool inA;
-    bool inB;
-    bool output;
+protected:
+    std::vector<std::shared_ptr<Component>> m_inputs;
+    bool m_output = false;
 
 public:
     /**
@@ -30,16 +29,11 @@ public:
     Component(std::string n);
 
     /**
-     * Setzt Eingang A auf 0 oder 1
-     * @param val Eingangswert (0 oder 1)
+     * Verbindet einen Eingang mit einem anderen Bauteil
+     * @param index Der Index des Eingangs
+     * @param source Das Quellbauteil
      */
-    virtual void setInputA(int val);
-
-    /**
-     * Setzt Eingang B auf 0 oder 1
-     * @param val Eingangswert (0 oder 1)
-     */
-    virtual void setInputB(int val);
+    void connectInput(int index, std::shared_ptr<Component> source);
 
     /**
      * Gibt den aktuellen Ausgangswert zurück

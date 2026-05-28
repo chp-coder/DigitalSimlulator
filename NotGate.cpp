@@ -6,16 +6,7 @@
  * Der Name wird an die Basisklasse Component weitergegeben
  */
 NotGate::NotGate(std::string n) : Component(n) {
-    std::cout << "[" << name << "] NOT-Gatter aktiviert" << std::endl;
-}
-
-/**
- * Setzt Eingang B - aber NOT hat nur einen Eingang!
- * Diese Überschreibung (Override) gibt eine Warnung aus
- */
-void NotGate::setInputB(int /* val */) {
-    std::cout << "[" << name << " WARNUNG] NOT-Gatter hat keinen Eingang B!" << std::endl;
-    std::cout << "           Nutzen Sie setInputA() für den einzigen Eingang." << std::endl;
+    m_inputs.resize(1); // NOT-Gatter hat 1 Eingang
 }
 
 /**
@@ -24,17 +15,22 @@ void NotGate::setInputB(int /* val */) {
  * 
  * Die Methode speichert das Ergebnis und gibt es zurück.
  */
-bool NotGate::evaluate() {
-    output = !inA;
-    return output;
+bool NotGate::evaluate()
+{
+    if (m_inputs[0] != nullptr) {
+        m_output = !m_inputs[0]->getOutput() ;
+    }
+    else{
+        m_output = false; // Standardwert, wenn Eingänge nicht verbunden sind
+    } 
+    return m_output; // Platzhalter, wird nie aufgerufen
 }
 
 /**
  * Gibt den Zustand dieses NOT-Gatters aus
  */
 void NotGate::printState() const {
-    std::cout << "NotGate [" << name << ": Input=" << (inA ? 1 : 0) 
-              << "] => Output=" << (output ? 1 : 0) << std::endl;
+    std::cout << "NotGate" << std::endl;
 }
 
 

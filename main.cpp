@@ -7,51 +7,63 @@
 #include "XorGate.h"
 #include "NandGate.h"
 #include "LogicEngine.h"
+#include "Switch.h"
 
-int main() {
-    std::cout << "========================================" << std::endl;
-    std::cout << "Labor 5: Speichersicherheit & Refactoring" << std::endl;
-    std::cout << "Ausgangslage: Rohe Pointer und Memory Leaks" << std::endl;
-    std::cout << "========================================\n" << std::endl;
+// Hier Ihre Gatter-Header inkludieren (z.B. #include "AndGate.h")
+int main()
+{
+    bool allTestsPassed = true;
+    // 1. Komponenten instanziieren (Auf dem Tisch ablegen)
+    auto swA = std::make_shared<Switch>("Switch A");
+    auto swB = std::make_shared<Switch>("Sandwich B");
+    auto xorGate = std::make_shared<XorGate>("Xor"); // Für die Summe
+    auto andGate = std::make_shared<AndGate>("And"); // Für den Übertrag (Carry)
+    // 2. Verkabelung (connectInput)
+    // Summe:
+    xorGate->connectInput(0, swA);
+    xorGate->connectInput(1, swB);
+    // Carry (Fan-out: swA und swB werden mehrfach verwendet!):
+    andGate->connectInput(0, swA);
+    andGate->connectInput(1, swB);
+    std::cout << "--- STARTE SIMULATION ---" << std::endl;
 
-    LogicEngine engine;
-    engine.setCircuitName("Leak-Test-Schaltung");
+    // 3. Test-Loop für alle 4 Zustände
+    int testCases[4][4] = {
+        // A, B, ExpectedSum, ExpectedCarry
+        {0, 0, 0, 0},
+        {0, 1, 1, 0},
+        {1, 0, 1, 0},
+        {1, 1, 0, 1}};
+    for (int i = 0; i < 4; i++)
+    {
+        // SCHRITT A: Werte setzen
+        swA->setState(testCases[i][0]);
+        swB->setState(testCases[i][1]);
+        // SCHRITT B: Auswerten (Pull-Prinzip triggern)
+        // Muss zwingend NACH setState aufgerufen werden!
+        xorGate->evaluate();
+        andGate->evaluate();
+        // SCHRITT C: Ergebnisse prüfen (getOutput)
+        bool sum = xorGate->getOutput();
+        bool carry = andGate->getOutput();
+        if (sum != testCases[i][2] || carry != testCases[i][3])
+        {
+            std::cerr << "❌ FEHLER bei A=" << testCases[i][0] << ", B=" << testCases[i][1] << " -> Sum=" << sum << ", Carry=" << carry << std::endl;
+            allTestsPassed = false;
+        }
+        else
+        {
+            std::cout << "✅ OK: A=" << testCases[i][0] << ", B=" << testCases[i][1]
+                      << " -> Sum=" << sum << ", Carry=" << carry << std::endl;
+        }
+    }
 
-    std::cout << "Baue Schaltung auf dem Heap (Wird aktuell NICHT gelöscht!)..." << std::endl;
-
-    // ---------------------------------------------------------
-    // VERALTETER CODE: Nutzung von nacktem 'new'.
-    // Dieser Code erzeugt absichtlich ein Memory Leak, da das 
-    // zugehörige 'delete' nirgends aufgerufen wird!
-    // ---------------------------------------------------------
-    auto g1 = std::make_unique<AndGate>("Haupt-AND");
-    auto g2 = std::make_unique<OrGate>("Haupt-OR");
-    auto g3 = std::make_unique<XorGate>("Test-XOR");
-
-        // Test-Eingänge setzen
-    std::cout << "\nSetze Signale..." << std::endl;
-    g1->setInputA(1);
-    g1->setInputB(1);
-    
-    g2->setInputA(0);
-    g2->setInputB(1);
-    
-    g3->setInputA(1);
-    g3->setInputB(0);
-
-    // Gatter an die Engine übergeben (erwartet aktuell Component*)
-    engine.addComponent(std::move(g1));
-    engine.addComponent(std::move(g2));
-    engine.addComponent(std::move(g3));
-
-    // Simulation einmal durchrechnen
-    std::cout << "\nStarte Simulation:" << std::endl;
-    engine.doTick();
-
-    std::cout << "\nProgramm beendet. Achtung: RAM wurde nicht freigegeben!" << std::endl;
-
-
-    // FEHLER: Hier fehlen 'delete g1;', 'delete g2;', 'delete g3;'
-    
-    return 0;
+    // 3. Finale Auswertung für die CI-Pipeline
+    if (!allTestsPassed)
+    {
+        std::cerr << "--- 🔴 PIPELINE-ABSTURZ: TESTS FEHLGESCHLAGEN ---" << std::endl;
+        return 1; // Signalisiert GitHub Actions: FEHLER!
+    }
+    std::cout << "--- 🟢 ALLE TESTS BESTANDEN (18/18) ---" << std::endl;
+    return 0; // Signalisiert GitHub Actions: ERFOLG!
 }

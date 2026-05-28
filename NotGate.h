@@ -19,12 +19,6 @@ public:
     NotGate(std::string n);
 
     /**
-     * Überschriebene Methode: Warnt vor setInputB()
-     * Das NOT-Gatter hat nur einen Eingang!
-     */
-    void setInputB(int val) override;
-
-    /**
      * Berechnet das invertierte Ausgangssignal
      * output = NOT inA
      * @return true wenn input 0 ist, false wenn input 1 ist

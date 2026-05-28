@@ -6,7 +6,7 @@
  * Der Name wird an die Basisklasse Component weitergegeben
  */
 OrGate::OrGate(std::string n) : Component(n) {
-    std::cout << "[" << name << "] OR-Gatter aktiviert" << std::endl;
+    m_inputs.resize(2); // OR-Gatter hat 2 Eingänge
 }
 
 /**
@@ -15,16 +15,20 @@ OrGate::OrGate(std::string n) : Component(n) {
  * 
  * Die Methode speichert das Ergebnis und gibt es zurück.
  */
-bool OrGate::evaluate() {
-    output = inA || inB;
-    return output;
+bool OrGate::evaluate()
+{
+    if (m_inputs[0] != nullptr && m_inputs[1] != nullptr) {
+        m_output = m_inputs[0]->getOutput()  || m_inputs[1]->getOutput();
+    }
+    else{
+        m_output = false; // Standardwert, wenn Eingänge nicht verbunden sind
+    } 
+    return m_output; // Platzhalter, wird nie aufgerufen
 }
 
 /**
  * Gibt den Zustand dieses OR-Gatters aus
  */
 void OrGate::printState() const {
-    std::cout << "OrGate [" << name << ": A=" << (inA ? 1 : 0) 
-              << ", B=" << (inB ? 1 : 0) 
-              << "] => Output=" << (output ? 1 : 0) << std::endl;
+    std::cout << "OrGate" << std::endl;
 }

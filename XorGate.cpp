@@ -6,7 +6,7 @@
  * Der Name wird an die Basisklasse Component weitergegeben
  */
 XorGate::XorGate(std::string n) : Component(n) {
-    std::cout << "[" << name << "] XOR-Gatter aktiviert" << std::endl;
+    m_inputs.resize(2); // XOR-Gatter hat 2 Eingänge
 }
 
 /**
@@ -21,16 +21,20 @@ XorGate::XorGate(std::string n) : Component(n) {
  * 1 | 0 | 1
  * 1 | 1 | 0
  */
-bool XorGate::evaluate() {
-    output = (inA && !inB) || (!inA && inB);
-    return output;
+bool XorGate::evaluate()
+{
+    if (m_inputs[0] != nullptr && m_inputs[1] != nullptr) {
+        m_output = (m_inputs[0]->getOutput()  && !m_inputs[1]->getOutput()) || (!m_inputs[0]->getOutput() && m_inputs[1]->getOutput());
+    }
+    else{
+        m_output = false; // Standardwert, wenn Eingänge nicht verbunden sind
+    } 
+    return m_output; // Platzhalter, wird nie aufgerufen
 }
 
 /**
  * Gibt den Zustand dieses XOR-Gatters aus
  */
 void XorGate::printState() const {
-    std::cout << "XorGate [" << name << ": A=" << (inA ? 1 : 0) 
-              << ", B=" << (inB ? 1 : 0) 
-              << "] => Output=" << (output ? 1 : 0) << std::endl;
+    std::cout << "XorGate" << std::endl;
 }

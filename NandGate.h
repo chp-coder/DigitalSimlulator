@@ -13,26 +13,12 @@
  * aber nutzt intern Komposition.
  */
 class NandGate : public Component {
-private:
-    AndGate andGate;
-    NotGate notGate;
-
 public:
     /**
      * Konstruktor: Nimmt einen Namen entgegen
      * @param n Der Name dieses NAND-Gatters
      */
     NandGate(std::string n);
-
-    /**
-     * Setzt Eingang A für das interne AND-Gatter
-     */
-    void setInputA(int val) override;
-
-    /**
-     * Setzt Eingang B für das interne AND-Gatter
-     */
-    void setInputB(int val) override;
 
     /**
      * Berechnet: NAND = NOT(AND(inA, inB))
